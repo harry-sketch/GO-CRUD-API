@@ -71,7 +71,7 @@ func GetByid(storage types.Storage) http.HandlerFunc {
 		student, err := types.Storage.GetStudentById(storage, intId)
 
 		if err != nil {
-			response.WriteJson(w, http.StatusNotFound, err)
+			response.WriteJson(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -79,5 +79,21 @@ func GetByid(storage types.Storage) http.HandlerFunc {
 
 		response.WriteJson(w, http.StatusOK, student)
 
+	}
+}
+
+func GetList(storage types.Storage) http.HandlerFunc {
+
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		students, err := types.Storage.GetStudents(storage)
+
+		if err != nil {
+			response.WriteJson(w, http.StatusInternalServerError, err)
+			return
+
+		}
+
+		response.WriteJson(w, http.StatusOK, students)
 	}
 }
