@@ -12,15 +12,24 @@ import (
 
 	"github.com/harry-sketch/students-api/internal/config"
 	"github.com/harry-sketch/students-api/internal/http/handlers/student"
+	"github.com/harry-sketch/students-api/internal/storage/sqlite"
 )
 
 func main() {
 
 	config := config.MustLoad()
 
+	storage, err := sqlite.New(*config)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("Storage initialized", slog.String("env", config.Env))
+
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", student.New())
+	router.HandleFunc("POST /api/students", student.New(storage))
 
 	server := http.Server{
 		Addr:    config.Address,

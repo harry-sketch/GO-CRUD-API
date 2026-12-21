@@ -13,7 +13,7 @@ import (
 	"github.com/harry-sketch/students-api/internal/types"
 )
 
-func New() http.HandlerFunc {
+func New(storage types.Storage) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		var student types.Student
@@ -40,7 +40,16 @@ func New() http.HandlerFunc {
 			return
 		}
 
-		response.WriteJson(w, http.StatusCreated, student)
+		id, err := types.Storage.CreateStudent(storage, student.Name, student.Email, student.Age)
+
+		if err != nil {
+			response.WriteJson(w, http.StatusInternalServerError, err)
+			return
+		}
+
+		slog.Info("User created successfully", slog.String("UserId", fmt.Sprint(id)))
+
+		response.WriteJson(w, http.StatusCreated, map[string]int64{"id": id})
 
 	}
 }
