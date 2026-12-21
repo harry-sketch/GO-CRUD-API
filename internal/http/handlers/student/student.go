@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/harry-sketch/students-api/internal/response"
@@ -50,6 +51,33 @@ func New(storage types.Storage) http.HandlerFunc {
 		slog.Info("User created successfully", slog.String("UserId", fmt.Sprint(id)))
 
 		response.WriteJson(w, http.StatusCreated, map[string]int64{"id": id})
+
+	}
+}
+
+func GetByid(storage types.Storage) http.HandlerFunc {
+
+	return func(w http.ResponseWriter, v *http.Request) {
+
+		id := v.PathValue("id")
+
+		intId, err := strconv.ParseInt(id, 10, 64)
+
+		if err != nil {
+			response.WriteJson(w, http.StatusBadRequest, err)
+			return
+		}
+
+		student, err := types.Storage.GetStudentById(storage, intId)
+
+		if err != nil {
+			response.WriteJson(w, http.StatusNotFound, err)
+			return
+		}
+
+		slog.Info("Students Details", slog.String("id", id))
+
+		response.WriteJson(w, http.StatusOK, student)
 
 	}
 }
