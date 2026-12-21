@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/harry-sketch/students-api/internal/config"
+	"github.com/harry-sketch/students-api/internal/http/handlers/student"
 )
 
 func main() {
@@ -19,9 +20,7 @@ func main() {
 
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Hello world from go-lang"))
-	})
+	router.HandleFunc("POST /api/students", student.New())
 
 	server := http.Server{
 		Addr:    config.Address,
